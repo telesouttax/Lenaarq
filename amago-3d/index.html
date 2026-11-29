@@ -121,7 +121,7 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 
 /* ---------- Renderer / scene ---------- */
 const app = document.getElementById('app');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
@@ -336,9 +336,11 @@ const FL = 1.0, TALL = 5.2, LOW = 3.7, W = 9.25, D = 6.4, XB1 = 3.17, XB2 = 6.3;
 
 /* Floor slab on pilotis */
 box(-.04, .7, -.04, W + .04, FL, D + .04, M.black, { collide: false });
-box(.2, FL, .2, W - .2, FL + .01, D - .2, M.floor, { cast: false });
-box(.2, FL, 5.12, XB1, FL + .012, D, M.deck, { cast: false });           // varanda deck
-box(3.37, FL, 5.12, XB2, FL + .014, D - .2, M.tile, { cast: false });    // banheiro
+box(.2, FL, .2, W - .2, FL + .01, 4.92, M.floor, { cast: false });
+box(XB2, FL, 4.92, W - .2, FL + .01, D - .2, M.floor, { cast: false });
+box(.2, FL, 4.92, XB2, FL + .01, 5.12, M.floor, { cast: false });
+box(.2, FL, 5.12, XB1, FL + .01, D, M.deck, { cast: false });           // varanda deck
+box(3.37, FL, 5.12, XB2, FL + .01, D - .2, M.tile, { cast: false });    // banheiro
 
 /* Exterior walls */
 const kitchenWin = { a0: .35, a1: 3.0, y0: 2.06, y1: 3.2, solid: true };
@@ -355,7 +357,7 @@ const quartoWin = { a0: 6.66, a1: 8.83, y0: 1.1, y1: 3.4, solid: true };
 wall('x', XB1, XB2, D - .2, D, FL, TALL, mx(M.tile, M.clad), [banhoWin]);
 wall('x', XB2, W - .2, D - .2, D, FL, LOW, mx(M.plaster, M.clad), [quartoWin]);
 // Tall volume face above the low roof (seen in Fachada Sul)
-box(XB2, LOW, .2, XB2 + .18, TALL, D - .2, mz(M.plaster, M.clad));
+box(XB2, LOW, 0, XB2 + .18, TALL, D, mz(M.plaster, M.clad));
 windowUnit('x', kitchenWin.a0, kitchenWin.a1, kitchenWin.y0, kitchenWin.y1, .1, 2);
 windowUnit('z', escWin.a0, escWin.a1, escWin.y0, escWin.y1, W - .1, 2);
 windowUnit('x', banhoWin.a0, banhoWin.a1, banhoWin.y0, banhoWin.y1, D - .1, 2);
@@ -372,7 +374,7 @@ const doorBan = { a0: 5.14, a1: 5.9, y0: FL, y1: FL + 2.1 };
 wall('x', XB1, XB2, 4.92, 5.12, FL, LOW, mx(M.plaster, M.tile), [doorBan]);          // circulação | banheiro
 wall('z', 5.12, D - .2, XB1, 3.37, FL, LOW, mz(M.stone, M.tile));                      // varanda | banheiro
 box(XB1, LOW, 5.12, 3.37, TALL, D - .2, M.plaster);
-box(.2, LOW, 5.12, XB1, LOW + .25, D, [M.black, M.black, M.plaster, M.clad, M.black, M.black]); // forro da varanda (madeira)
+box(.2, LOW, 5.12, XB1, LOW + .25, D - .2, [M.black, M.black, M.plaster, M.clad, M.black, M.black]); // forro da varanda (madeira)
 box(3.37, LOW, 4.92, XB2, LOW + .12, D - .2, [M.plaster, M.plaster, M.plaster, M.plaster, M.plaster, M.plaster]); // forro do banheiro
 
 /* Cobogó (glass block) partitions, 0,44 × 0,22 modules */
@@ -394,21 +396,20 @@ function post(x, z, y1, along) {
 [[0, 0, TALL], [XB1, 0, TALL], [XB2, 0, TALL], [W, 0, LOW], [0, D, TALL], [XB1, D, TALL], [XB2, D, TALL], [W, D, LOW], [0, 3.2, TALL], [W, 3.2, LOW]].forEach(p => post(p[0], p[1], p[2]));
 [[XB1, 3.2], [XB2, 3.2]].forEach(p => box(p[0] - P, 0, p[1] - P, p[0] + P, .7, p[1] + P, M.black, { collide: true }));
 // posts on the tall face above the low roof
-[[.2, .45], [3.08, 3.32], [D - .45, D - .2]].forEach(z => box(XB2 + .18, LOW, z[0], XB2 + .18 + pr, TALL, z[1], M.black));
+[[.2, .45], [3.08, 3.32], [D - .45, D - .2]].forEach(z => box(XB2 + .18, LOW + .22, z[0], XB2 + .18 + pr, TALL, z[1], M.black));
 // mid band +3,70 to +3,95 around the tall volume
-box(-pr, LOW, -pr, XB2, LOW + .25, .2, M.black);
-box(-pr, LOW, D - .2, XB2, LOW + .25, D + pr, M.black);
-box(-pr, LOW, .2, .2, LOW + .25, D - .2, M.black);
+box(-pr, LOW, -pr, XB2, LOW + .25, .19, M.black);
+box(-pr, LOW, D - .19, XB2, LOW + .25, D + pr, M.black);
+box(-pr, LOW, .19, .19, LOW + .25, D - .19, M.black);
 // mid band on the low volume sides (Fachada Sul / Norte show the beam)
-box(XB2, LOW - .25, -pr, W + pr, LOW, .2, M.black);
-box(XB2, LOW - .25, D - .2, W + pr, LOW, D + pr, M.black);
-box(W - .2, LOW - .25, .2, W + pr, LOW, D - .2, M.black);
+box(XB2 + .19, LOW - .25, -pr, W + pr, LOW - .002, .19, M.black);
+box(XB2 + .19, LOW - .25, D - .19, W + pr, LOW - .002, D + pr, M.black);
+box(W - .19, LOW - .25, .19, W + pr, LOW - .002, D - .19, M.black);
 
 /* Roofs (toggleable) */
 box(-pr, TALL, -pr, XB2 + .18 + pr, TALL + .22, D + pr, [M.black, M.black, M.black, M.plaster, M.black, M.black], { parent: roofG });
 box(-.35, TALL + .22, -.35, XB2 + .5, TALL + .34, D + .35, M.roof, { parent: roofG });
-box(XB2 + .18, LOW, .2, W - .2, LOW + .22, D - .2, [M.black, M.black, M.black, M.plaster, M.black, M.black], { parent: roofG });
-box(XB2 + .18 + pr, LOW, -.35, W + .35, LOW + .02, D + .35, M.roof, { parent: roofG, cast: false });
+box(XB2 + .18, LOW, -pr, W + pr, LOW + .22, D + pr, [M.black, M.black, M.black, M.plaster, M.black, M.black], { parent: roofG });
 box(XB2 + .18 + pr, LOW + .22, -.35, W + .35, LOW + .34, D + .35, M.roof, { parent: roofG });
 
 /* Front stairs: 4 steps of 0,20 m, treads 0,34 m */
@@ -432,7 +433,7 @@ function glassLeaf(w, h) {
     const x = frontDoor.a0 + lw * i; leaf.position.set(x, FL, moving ? zc - .05 : zc + .03); houseG.add(leaf);
     if (moving) parts.push({ obj: leaf, closed: x, open: x + (i === 1 ? -lw * .96 : lw * .96) });
   }
-  B('x', frontDoor.a0, FL + h, 4.92, frontDoor.a1, FL + h + .06, 5.12, M.frame);
+  B('x', frontDoor.a0, FL + h, 4.97, frontDoor.a1, FL + h + .06, 5.07, M.frame);
   doors.push({ type: 'slide', parts, cx: 1.67, cz: 5.02, t: 0 });
 }
 function swingDoor(px, pz, closedRot, sign, w) {
@@ -473,10 +474,9 @@ box(2.68, FL + .42, 3.42, 3.12, FL + .52, 4.38, M.linen, F);
 box(1.55, FL, 3.55, 2.15, FL + .38, 4.2, M.lightwood, F);
 box(.2, FL, 3.3, .6, FL + .5, 4.7, M.darkwood, FC);
 box(.21, FL + .85, 3.42, .26, FL + 1.55, 4.58, M.blackGlass, F);
-cyl(.55, FL, 2.75, .16, .35, M.pot); { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.38, 1), M.green); b.position.set(.55, FL + .75, 2.75); b.castShadow = true; furnG.add(b); }
 // Lavanderia: armário, tanque, máquina
 box(4.45, FL, .2, 5.08, FL + 2.3, .78, M.lightwood, FC);
-box(5.1, FL, .2, 5.58, FL + .9, .72, M.white, FC); box(5.18, FL + .82, .28, 5.5, FL + .9, .64, M.steel, F);
+box(5.1, FL, .2, 5.58, FL + .9, .72, M.white, FC); box(5.18, FL + .83, .28, 5.5, FL + .905, .64, M.steel, F);
 box(5.6, FL, .2, 6.28, FL + .9, .8, M.white, FC);
 { const d = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .03, 28), M.blackGlass); d.rotation.x = Math.PI / 2; d.position.set(5.94, FL + .45, .81); furnG.add(d); }
 // Banheiro: vaso, bancada com cuba, box de vidro
@@ -504,8 +504,7 @@ box(7.05, FL + .5, 4.57, 8.4, FL + .6, 6.03, M.linen, F);
 box(8.55, FL + .55, 4.7, 8.9, FL + .7, 5.25, M.white, F); box(8.55, FL + .55, 5.35, 8.9, FL + .7, 5.9, M.white, F);
 box(8.95, FL, 4.5, 9.05, FL + 1.2, 6.1, M.darkwood, F);
 box(8.5, FL, 4.05, 9.02, FL + .5, 4.45, M.darkwood, F);
-// Varanda: dois bancos
-box(.4, FL, 5.85, 1.0, FL + .42, 6.15, M.lightwood, F); box(1.9, FL, 5.85, 2.5, FL + .42, 6.15, M.lightwood, F);
+
 
 /* Pendant lamps + interior lights */
 const interiorLights = [];
