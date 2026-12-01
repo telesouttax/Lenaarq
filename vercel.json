@@ -1,0 +1,6 @@
+{
+  "cleanUrls": true,
+  "functions": {
+    "api/analisar.js": { "maxDuration": 300 }
+  }
+}

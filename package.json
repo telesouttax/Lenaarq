@@ -1,0 +1,10 @@
+{
+  "name": "lenaarq-estudio",
+  "private": true,
+  "type": "module",
+  "description": "Ferramenta para transformar projetos de arquitetura em maquetes 3D navegáveis e vídeos.",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.9.0"
+  }
+}
